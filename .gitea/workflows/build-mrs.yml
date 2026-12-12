@@ -1,0 +1,49 @@
+name: Build MRS
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: https://github.com/actions/checkout@v4
+        with:
+          github-server-url: ${{ gitea.server_url }}
+          persist-credentials: false
+
+      - name: Download Mihomo
+        shell: bash
+        run: |
+          set -euo pipefail
+          URL=$(curl -fsSL https://api.github.com/repos/MetaCubeX/mihomo/releases/latest |
+            jq -r '
+              [.assets[]
+              | select(.name | test("^mihomo-linux-amd64-v1-v1[.][0-9]+[.][0-9]+[.]gz$"))
+              | .browser_download_url][0] // empty
+            ')
+          if [ -z "$URL" ]; then
+            echo "ERROR: Mihomo linux-amd64-v1 release asset not found"
+            exit 1
+          fi
+          curl -fsSL "$URL" -o mihomo.gz
+          gunzip -f mihomo.gz
+          chmod +x mihomo
+          ./mihomo -v
+
+      - name: Build MRS
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p rules
+          ./mihomo convert-ruleset domain text direct-domains.txt rules/direct-domains.mrs
+          ./mihomo convert-ruleset ipcidr text direct-ip.txt rules/direct-ip.mrs
+          ./mihomo convert-ruleset domain text proxy-domains.txt rules/proxy-domains.mrs
+          ./mihomo convert-ruleset ipcidr text proxy-ip.txt rules/proxy-ip.mrs
+          ls -lh rules/*.mrs
+          git diff --stat -- rules/
+
