@@ -2,6 +2,7 @@ name: Build MRS
 
 on:
   push:
+    branches: [main]
     paths:
       - 'direct.txt'
       - 'proxy.txt'
@@ -19,6 +20,7 @@ permissions:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
 
     steps:
@@ -33,7 +35,7 @@ jobs:
           URL=$(curl -fsSL https://api.github.com/repos/MetaCubeX/mihomo/releases/latest |
             jq -r '
               .assets[]
-              | select(.name | test("^mihomo-linux-amd64-v1\\.[0-9]+\\.[0-9]+\\.gz$"))
+              | select(.name | test("^mihomo-linux-amd64-v1-v1[.][0-9]+[.][0-9]+[.]gz$"))
               | .browser_download_url
             ' | head -n1)
 
@@ -88,4 +90,4 @@ jobs:
           fi
 
           git commit -m "Update MRS"
-          git push
+          git push origin HEAD:refs/heads/main
