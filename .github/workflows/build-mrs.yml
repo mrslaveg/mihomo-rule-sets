@@ -4,10 +4,6 @@ on:
   push:
     branches: [main]
     paths:
-      - 'direct.txt'
-      - 'proxy.txt'
-      - 'games.txt'
-      - 'gamesip.txt'
       - 'direct-domains.txt'
       - 'direct-ip.txt'
       - 'proxy-domains.txt'
@@ -58,19 +54,11 @@ jobs:
 
           mkdir -p rules
 
-          # В корень
-          ./mihomo convert-ruleset domain text direct.txt direct.mrs
-          ./mihomo convert-ruleset domain text proxy.txt proxy.mrs
-          ./mihomo convert-ruleset domain text games.txt games.mrs
-          ./mihomo convert-ruleset ipcidr text gamesip.txt gamesip.mrs
-
-          # В rules/
           ./mihomo convert-ruleset domain text direct-domains.txt rules/direct-domains.mrs
           ./mihomo convert-ruleset ipcidr text direct-ip.txt rules/direct-ip.mrs
           ./mihomo convert-ruleset domain text proxy-domains.txt rules/proxy-domains.mrs
           ./mihomo convert-ruleset ipcidr text proxy-ip.txt rules/proxy-ip.mrs
 
-          ls -lh direct.mrs proxy.mrs games.mrs gamesip.mrs
           ls -lh rules/*.mrs
 
       - name: Commit MRS
@@ -81,7 +69,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add direct.mrs proxy.mrs games.mrs gamesip.mrs
           git add rules/direct-domains.mrs rules/direct-ip.mrs rules/proxy-domains.mrs rules/proxy-ip.mrs
 
           if git diff --cached --quiet; then

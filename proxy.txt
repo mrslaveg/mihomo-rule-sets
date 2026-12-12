@@ -1,3 +1,0 @@
-docs.rw
-remna.st
-openwrt.org
